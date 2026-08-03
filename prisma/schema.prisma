@@ -1,0 +1,34 @@
+// Prisma schema — Studio Booking App
+// Database: PostgreSQL (disarankan pakai Neon: https://neon.tech)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+}
+
+// Satu baris = satu booking studio pada tanggal & jam tertentu
+model Booking {
+  id        String   @id @default(cuid())
+  date      String   // format "YYYY-MM-DD"
+  time      String   // format "HH:mm", contoh "09:00"
+  name      String
+  phone     String   // nomor WA / kontak
+  note      String?  // catatan / paket foto yang diinginkan
+  status    String   @default("pending") // pending | confirmed | cancelled
+  createdAt DateTime @default(now())
+
+  @@unique([date, time], name: "date_time_unique") // 1 slot cuma bisa dipakai 1 booking aktif
+  @@index([date])
+}
+
+// Tanggal yang di-block manual oleh admin (studio tutup / libur)
+model BlockedDate {
+  id        String   @id @default(cuid())
+  date      String   @unique // format "YYYY-MM-DD"
+  reason    String?
+  createdAt DateTime @default(now())
+}
